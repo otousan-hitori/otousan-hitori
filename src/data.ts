@@ -481,7 +481,10 @@ export function lovedLine(
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const recent = new Set(opts.recent ?? []);
+  // 直近の数件だけを重なり避けの対象にする。全履歴を対象にすると
+  // 組み合わせの総数（1テーマ十数通り）を使い切ったあと、毎回過去の
+  // 返信と衝突して固定文へ逃げてしまうため。
+  const recent = new Set((opts.recent ?? []).slice(0, 8));
   const h = hashCode(opts.seed);
 
   const allReactions = voice.reactions[theme].map((fn) => fn(n, f)).filter(Boolean);
@@ -513,10 +516,10 @@ export function lovedLine(
 
   const candidates: string[] = [];
   for (let s = 0; s < 6; s++) candidates.push(compose(s));
-  // お母さんは出身地の言葉づかいの一文も候補に残す
-  if (category === 'mother') {
-    candidates.push(motherLine(regionOf(opts.prefecture), name, opts.feeling));
-  }
+  // 注意：ここに motherLine（出身地の言葉づかいの一文）を候補として
+  // 足さないこと。同じ条件では常に同じ一文になり、ユーザーが指摘した
+  // 「返信は常に『大祐、元気にしてる？〜』」という固定文そのものに
+  // 戻ってしまう。方言の言い回しは今後バリエーションとして組み込む。
   for (const c of candidates) {
     if (!recent.has(c)) return c;
   }

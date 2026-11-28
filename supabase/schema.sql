@@ -19,6 +19,18 @@
 
 create extension if not exists pgcrypto;
 
+-- Table privileges for the API roles. RLS policies alone are NOT enough:
+-- without these grants PostgREST returns 403 "permission denied for table"
+-- (this actually happened in production on 2026-11-28 — the tables existed
+-- with policies but no grants, so every read/write from the app failed).
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant all on sequences to anon, authenticated, service_role;
+
 -- ---------------------------------------------------------------------------
 -- Tables (matching the app's data model in src/types.ts)
 -- ---------------------------------------------------------------------------
@@ -96,9 +108,13 @@ create table if not exists public.beloved_people (
   category text not null,
   prefecture text not null default '',
   first_name text not null default '',
+  phrases text not null default '',
   created_at timestamptz not null default now(),
   unique (user_id, category)
 );
+
+-- For databases created before the phrases column existed.
+alter table public.beloved_people add column if not exists phrases text not null default '';
 
 -- The one-line messages generated in 「会いにいく」, per user per category.
 create table if not exists public.beloved_messages (

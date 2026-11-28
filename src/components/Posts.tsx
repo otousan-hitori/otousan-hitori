@@ -6,7 +6,14 @@ import { pickAiReply } from '../data';
 import { setState, uid, useAppState } from '../store';
 import { useSpeechInput } from '../useSpeech';
 
-const CATEGORIES: PostCategory[] = ['日々の気持ち', '家庭環境の相談'];
+const CATEGORIES: PostCategory[] = [
+  '日々の気持ち',
+  '家庭環境の相談',
+  '離婚のこと',
+  '親の介護',
+  '仕事と役割の変化',
+  '中年の不安',
+];
 const EMOJIS = ['💪', '☕', '👏', '🥹'];
 
 function MicButton({ onText }: { onText: (t: string) => void }) {
@@ -257,7 +264,7 @@ export function PlazaPanel() {
           <span className="badge">🌳</span> みんなの広場
         </h2>
         <p className="hint" style={{ marginTop: 0 }}>
-          ここはお父さん同士の場所です。「わかる」や「支える」で、気持ちを置いていってください。
+          ここがこの場所の中心です。お父さん同士で、「わかる」や「支える」、コメントで気持ちを置いていってください。AIもそっと寄り添います。
         </p>
       </div>
       {publicPosts.length === 0 && <p className="hint">まだ投稿がありません。</p>}

@@ -56,6 +56,11 @@ export function ConsultPanel() {
         <br />
         家庭内の困りごと全般の相談先です。役所の代表電話から「家庭相談」と伝えればつないでもらえます。
       </div>
+      <div className="bubble blue">
+        <strong>地域包括支援センター（親の介護）</strong>
+        <br />
+        親の介護についての相談窓口です。お住まいの市区町村ごとに設置されていて、介護保険の使い方や介護の進め方を無料で相談できます。
+      </div>
       <div className="bubble rose">
         <strong>緊急のとき</strong>
         <br />

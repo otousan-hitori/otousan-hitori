@@ -66,6 +66,26 @@ function LocalLoginPanel() {
   );
 }
 
+export function MidlifePanel() {
+  return (
+    <section className="panel">
+      <h2>
+        <span className="badge">🌅</span> 人生の変わり目にいるあなたへ
+      </h2>
+      <p>
+        40代・50代になると、仕事の役割の変化、親の介護、子どもの成長や巣立ち、夫婦関係の変化など、
+        環境が大きく変わることが重なります。その時期に感じる焦りや不安は
+        「ミッドライフクライシス（中年の危機）」とも呼ばれ、多くの人が通る道です。
+      </p>
+      <div className="bubble green" style={{ marginBottom: 0 }}>
+        離婚のこと、親の介護、仕事と役割の変化、これからの人生への不安。
+        投稿のカテゴリーに用意しました。答えが出なくても大丈夫。
+        同じ変わり目にいるお父さん同士で、気持ちを聞き合う場所です。
+      </div>
+    </section>
+  );
+}
+
 export function SupportersPanel() {
   return (
     <section className="panel">

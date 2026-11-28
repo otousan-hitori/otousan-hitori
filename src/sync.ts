@@ -268,11 +268,17 @@ async function loadProfileAndUserData(userId: string) {
       if (people.data) {
         setState((s) => {
           const lovedProfiles = { ...s.lovedProfiles };
-          for (const r of people.data as { category: string; prefecture: string; first_name: string }[]) {
+          for (const r of people.data as {
+            category: string;
+            prefecture: string;
+            first_name: string;
+            phrases?: string;
+          }[]) {
             if (LOVED_CATEGORIES.includes(r.category as LovedCategory)) {
               lovedProfiles[r.category as LovedCategory] = {
                 prefecture: r.prefecture ?? '',
                 callName: r.first_name ?? '',
+                phrases: r.phrases ?? '',
               };
             }
           }
@@ -445,6 +451,7 @@ async function pushDiffs() {
               category: cat,
               prefecture: profile.prefecture,
               first_name: profile.callName,
+              phrases: profile.phrases,
             },
             { onConflict: 'user_id,category' }
           );

@@ -182,7 +182,14 @@ export const ENCOURAGING_WORDS: string[] = [
   '笑える日は必ず来る',
 ];
 
-// ---------- 会いにいく：ひと言テンプレート ----------
+// ---------- 会いにいく：ひと言 ----------
+//
+// 人は同じ言い回しをほとんどしない。そこで返信は決まった文章の使い回し
+// ではなく、部品の組み合わせで毎回つくる：
+//   1) 伝えたいこと（feeling）の話題に反応する一文
+//   2) その人がよく言っていた言葉（phrases、登録があれば）を一文として織り込む
+//   3) 締めの一言（たまに短く返すこともある）
+// 候補をいくつか組み立て、最近の返信と重ならないものを選ぶ。
 
 function motherLine(region: Region, name: string, feeling: string): string {
   const n = name || 'あんた';
@@ -219,28 +226,301 @@ function motherLine(region: Region, name: string, feeling: string): string {
   }
 }
 
+type LovedTheme =
+  | 'tired'
+  | 'work'
+  | 'child'
+  | 'lonely'
+  | 'thanks'
+  | 'food'
+  | 'happy'
+  | 'hard'
+  | 'general';
+
+function lovedTheme(feeling: string): LovedTheme {
+  if (/つら|辛|泣|落ち込|不安/.test(feeling)) return 'hard';
+  if (/疲|つかれ|しんど|きつ|眠|寝不足|だる|へとへと/.test(feeling)) return 'tired';
+  if (/仕事|残業|会社|現場|働|職場/.test(feeling)) return 'work';
+  if (/子ども|子供|息子|娘|家族|孫/.test(feeling)) return 'child';
+  if (/寂し|さみし|会いたい|孤独|ひとり|一人/.test(feeling)) return 'lonely';
+  if (/ありがとう|感謝|おかげ/.test(feeling)) return 'thanks';
+  if (/ごはん|ご飯|食べ|お腹|飯/.test(feeling)) return 'food';
+  if (/嬉し|うれし|楽し|よかった|良かった|笑/.test(feeling)) return 'happy';
+  return 'general';
+}
+
+/** 伝えたいことの要約（返信の中で触れる用）。 */
+function echoOf(feeling: string): string {
+  const f = feeling.trim().replace(/[。．！!？?\s]+$/u, '');
+  return f.length > 26 ? `${f.slice(0, 26)}…` : f;
+}
+
+type LineFn = (n: string, f: string) => string;
+/** 名前への呼びかけ（名前が無ければ空）。 */
+const V = (n: string) => (n ? `${n}、` : '');
+
+interface LovedVoice {
+  reactions: Record<LovedTheme, LineFn[]>;
+  closers: LineFn[];
+}
+
+const LOVED_VOICES: Record<LovedCategory, LovedVoice> = {
+  mother: {
+    reactions: {
+      tired: [
+        (n) => `${n}、疲れたんだね。今日はもう十分頑張ったよ`,
+        (n, f) => (f ? `「${f}」か。そりゃ体も疲れるよ` : `${n}、顔が疲れてるよ`),
+        (n) => `お疲れさま、${n}。無理が続くと体にこたえるからね`,
+      ],
+      hard: [
+        (n, f) => (f ? `「${f}」…そうか。よく話してくれたね` : `つらいね、${n}`),
+        (n) => `${n}、泣きたいときは泣いていいんだよ`,
+        () => `大丈夫。あんたは一人じゃないからね`,
+      ],
+      work: [
+        (n) => `仕事のこと、${n}はいつも一生懸命だね`,
+        (n, f) => (f ? `「${f}」って、頑張ってる証拠だね` : `今日も仕事、ご苦労さま`),
+      ],
+      child: [
+        () => `子どものこと、よく考えてるね`,
+        (n) => `${n}の愛情は、ちゃんと子どもに届いてるよ`,
+      ],
+      lonely: [
+        (n) => `会いに来てくれて嬉しいよ、${n}`,
+        () => `寂しいときは、無理に元気出さなくていいんだよ`,
+      ],
+      thanks: [(n) => `こちらこそだよ、${n}`, () => `そんなふうに思ってくれて、嬉しいよ`],
+      food: [(n) => `ちゃんと食べてる？　${n}`, () => `食べることは生きることだよ`],
+      happy: [
+        (n, f) => (f ? `「${f}」か、いい話だね。聞けて嬉しいよ` : `よかったね、${n}`),
+        (n) => `${n}の笑顔が一番の安心だよ`,
+      ],
+      general: [
+        (n) => `${n}、今日もよくやってるね`,
+        (n) => `元気にしてる？　${n}`,
+        (n, f) => (f ? `「${f}」って教えてくれてありがとう` : `${n}、来てくれてありがとう`),
+      ],
+    },
+    closers: [
+      () => `自分のことも大切にするんだよ。`,
+      () => `あんたの頑張りは、ちゃんと見てるからね。`,
+      () => `たまには肩の力を抜いてね。`,
+      () => `温かいもの飲んで、ゆっくり休みなさい。`,
+      () => `いつも応援してるよ。`,
+    ],
+  },
+  father: {
+    reactions: {
+      tired: [
+        (n) => `${V(n)}疲れたか。体だけは大事にしろよ`,
+        () => `無理すんな。今日はもう十分やった`,
+        (n) => `${V(n)}休むのも仕事のうちだぞ`,
+      ],
+      hard: [
+        (n) => `${V(n)}つらいときもある。でもお前なら大丈夫だ`,
+        () => `顔上げていけ。話なら聞くぞ`,
+        (n, f) => (f ? `「${f}」か。…よく言ってくれた` : `無理だけはするな`),
+      ],
+      work: [
+        (n) => `仕事か。${n || 'お前'}は昔から真面目だからな`,
+        () => `抱え込みすぎるなよ。一人で全部背負うな`,
+      ],
+      child: [
+        () => `子どものことを考えるお前は立派だ。自信持て`,
+        (n) => `${V(n)}いい父親やってるじゃないか`,
+      ],
+      lonely: [() => `……来てくれて、ありがとうな`, (n) => `${V(n)}お前は一人じゃないぞ`],
+      thanks: [() => `礼なんていい。元気でやってるなら十分だ`, (n) => `${V(n)}気にするな`],
+      food: [() => `飯はちゃんと食えよ。それが一番の薬だ`, (n) => `${V(n)}体が資本だぞ`],
+      happy: [() => `そうか、よかったな`, (n) => `${V(n)}たまにはそういう日もないとな`],
+      general: [
+        (n) =>
+          n
+            ? `${n}、よくやってる。無理すんな。体だけは大事にしろよ`
+            : `よくやってる。無理すんな、体だけは大事にしろよ`,
+        () => `お前は立派になったな`,
+        () => `たまには顔見せに来い`,
+      ],
+    },
+    closers: [
+      () => `体に気をつけてな。`,
+      () => `……応援してるぞ。`,
+      () => `無理すんなよ。`,
+      () => `元気でやれよ。`,
+    ],
+  },
+  child: {
+    reactions: {
+      tired: [() => `お父さん、おつかれさま！`, () => `お父さん、今日はゆっくり休んでね`],
+      hard: [() => `お父さん、元気だして`, () => `ぼくはお父さんが大好きだよ`],
+      work: [
+        () => `お仕事がんばってるお父さん、かっこいいよ！`,
+        () => `お父さん、お仕事おつかれさま！`,
+      ],
+      child: [
+        () => `お父さん、いつも遊んでくれてありがとう！`,
+        () => `ぼく、お父さんと一緒が一番好き！`,
+      ],
+      lonely: [
+        () => `お父さん、寂しくなったらぼくを思い出してね`,
+        () => `ぼくはいつもお父さんのそばにいるよ`,
+      ],
+      thanks: [() => `どういたしまして！`, () => `お父さんの笑顔がぼくは大好き！`],
+      food: [() => `お父さん、ごはんいっぱい食べてね`, () => `元気もりもりだよ！`],
+      happy: [() => `やったね、お父さん！`, () => `ぼくも嬉しい！`],
+      general: [
+        () => `お父さん、今日もありがとう`,
+        () => `お父さん、元気だして！　ぼくはお父さんが大好きだよ`,
+      ],
+    },
+    closers: [
+      () => `無理しないでね。`,
+      () => `ぎゅーってしてあげる。`,
+      () => `また遊ぼうね！`,
+      () => `大好きだよ！`,
+    ],
+  },
+  lover: {
+    reactions: {
+      tired: [
+        () => `お疲れさま。あなたの頑張り、私はよく知ってるよ`,
+        () => `今日はもう頑張らなくていいよ`,
+      ],
+      hard: [
+        () => `つらいね。無理に強がらなくていいよ`,
+        (n, f) => (f ? `「${f}」…話してくれてありがとう` : `私はあなたの味方だからね`),
+      ],
+      work: [
+        () => `仕事で大変なときほど、あなたの真面目さが出るね`,
+        () => `抱え込みすぎてない？　心配だよ`,
+      ],
+      child: [
+        () => `子どものことを大切にするあなたは素敵よ`,
+        () => `その愛情、きっと届いてるよ`,
+      ],
+      lonely: [() => `会いに来てくれてありがとう`, () => `私もあなたのこと、思ってるよ`],
+      thanks: [
+        () => `こちらこそ。あなたと過ごした日々は、今でも私の宝物よ`,
+        () => `そんなふうに言ってくれて嬉しい`,
+      ],
+      food: [() => `ちゃんと食べてる？　あなたの体が心配`, () => `温かいものを食べてね`],
+      happy: [
+        (n, f) => (f ? `「${f}」か、聞けて嬉しいな` : `よかったね`),
+        () => `あなたの嬉しそうな顔、私も大好きだったな`,
+      ],
+      general: [
+        () => `あなたと過ごした日々は、今でも特別な思い出よ`,
+        () => `今日も来てくれてありがとう`,
+      ],
+    },
+    closers: [
+      () => `頑張りすぎないでね。`,
+      () => `あなたの性格はよく知ってるつもり。だから無理しないで。`,
+      () => `体だけは大切にしてね。`,
+      () => `いつも思ってるよ。`,
+    ],
+  },
+  friend: {
+    reactions: {
+      tired: [(n) => `${V(n)}お疲れ。無理しすぎだろ`, () => `今日はとっとと休めよ`],
+      hard: [
+        () => `つらいときは無理すんな。話ならいつでも聞くぞ`,
+        (n, f) => (f ? `「${f}」か。…話してくれてサンキュな` : `大丈夫か？　無理すんなよ`),
+      ],
+      work: [() => `仕事かー。相変わらず真面目だな`, (n) => `${V(n)}たまには手を抜けよ`],
+      child: [
+        () => `子どものこと考えてるお前、いい父親だと思うよ`,
+        () => `自信持てって`,
+      ],
+      lonely: [() => `おう、来てくれたな`, (n) => `${V(n)}何かあったらいつでも言えよ`],
+      thanks: [() => `礼なんかいいって。友達だろ`, () => `気にすんな`],
+      food: [() => `飯は食ってるか？`, () => `今度うまいもん食いに行こうぜ`],
+      happy: [
+        () => `お、いいじゃん`,
+        (n) => `${V(n)}そういう話は聞いてて気持ちいいな`,
+      ],
+      general: [
+        (n) =>
+          n ? `おう、${n}。相変わらず頑張ってんな` : `おう、久しぶり。相変わらず頑張ってるな`,
+        () => `元気そうで何よりだ`,
+      ],
+    },
+    closers: [
+      () => `たまには息抜きしろよ。`,
+      () => `無理すんなよ。`,
+      () => `また話そうぜ。`,
+      () => `いつでも連絡しろよ。`,
+    ],
+  },
+};
+
+/** 文として整える（末尾に句点が無ければ付ける）。 */
+function sent(s: string): string {
+  return /[。！？!?…」]$/.test(s) ? s : `${s}。`;
+}
+
 export function lovedLine(
   category: LovedCategory,
-  opts: { prefecture: string; callName: string; feeling: string; seed: string }
-): string {
-  const { prefecture, callName, feeling } = opts;
-  const name = callName.trim();
-  switch (category) {
-    case 'mother':
-      return motherLine(regionOf(prefecture), name, feeling);
-    case 'father':
-      return name
-        ? `${name}、よくやってる。無理すんな。体だけは大事にしろよ。……たまには顔見せに来い。`
-        : 'よくやってる。無理すんな、体だけは大事にしろよ。お前は立派になったな。';
-    case 'child':
-      return 'お父さん、元気だして！　いつもがんばってくれてありがとう。ぼくはお父さんが大好きだよ！';
-    case 'lover':
-      return 'あなたと過ごした日々は、今でも特別な思い出よ。あなたの性格はよく知ってるつもり。だから、頑張りすぎないでね。';
-    case 'friend':
-      return name
-        ? `おう、${name}。相変わらず頑張ってんな。たまには息抜きしろよ。何かあったらいつでも言えよ。`
-        : 'おう、久しぶり。相変わらず頑張ってるな。無理すんなよ。たまにはゆっくり話そうぜ。';
+  opts: {
+    prefecture: string;
+    callName: string;
+    feeling: string;
+    seed: string;
+    /** 最近の返信（重なりを避けるために使う）。 */
+    recent?: string[];
+    /** その人がよく言っていた言葉・口ぐせ（改行区切りの登録文）。 */
+    phrases?: string;
   }
+): string {
+  const name = opts.callName.trim();
+  const n = category === 'mother' ? name || 'あんた' : name;
+  const f = echoOf(opts.feeling);
+  const theme = lovedTheme(opts.feeling);
+  const voice = LOVED_VOICES[category];
+  const phraseList = (opts.phrases ?? '')
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const recent = new Set(opts.recent ?? []);
+  const h = hashCode(opts.seed);
+
+  const allReactions = voice.reactions[theme].map((fn) => fn(n, f)).filter(Boolean);
+  const allClosers = voice.closers.map((fn) => fn(n, f));
+  // 直近の返信と同じ書き出し・同じ締めは避ける（同じ言い回しの連続を防ぐ）
+  const recentHeads = (opts.recent ?? []).slice(0, 4).map((t) => t.slice(0, 8));
+  const freshReactions = allReactions.filter(
+    (r) => !recentHeads.some((head) => r.slice(0, 8) === head)
+  );
+  const reactions = freshReactions.length > 0 ? freshReactions : allReactions;
+  const recentTexts = (opts.recent ?? []).slice(0, 3);
+  const freshClosers = allClosers.filter(
+    (c) => !recentTexts.some((t) => t.includes(c.replace(/。$/, '')))
+  );
+  const closers = freshClosers.length > 0 ? freshClosers : allClosers;
+
+  const compose = (salt: number): string => {
+    const parts = [reactions[(h + salt) % reactions.length]];
+    // その人の口ぐせを、半分くらいの確率で一文として織り込む
+    if (phraseList.length > 0 && (h + salt) % 2 === 0) {
+      parts.push(phraseList[(h + salt) % phraseList.length]);
+    }
+    // たまに短く返す（人も短く返すことがある）
+    if ((h + salt) % 4 !== 3) {
+      parts.push(closers[(h + salt * 2) % closers.length]);
+    }
+    return parts.map(sent).join('');
+  };
+
+  const candidates: string[] = [];
+  for (let s = 0; s < 6; s++) candidates.push(compose(s));
+  // お母さんは出身地の言葉づかいの一文も候補に残す
+  if (category === 'mother') {
+    candidates.push(motherLine(regionOf(opts.prefecture), name, opts.feeling));
+  }
+  for (const c of candidates) {
+    if (!recent.has(c)) return c;
+  }
+  return candidates[0];
 }
 
 // ---------- 広場のサンプル投稿（Phase 1 の見本データ） ----------

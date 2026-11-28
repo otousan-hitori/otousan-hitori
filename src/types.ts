@@ -37,6 +37,8 @@ export interface ConditionEntry {
 export interface LovedProfile {
   prefecture: string;
   callName: string; // 下の名前（呼んでほしい名前）
+  /** その人がよく言っていた言葉・口ぐせ（1行に1つ）。返信の言い回しに織り込む。 */
+  phrases: string;
 }
 
 export interface LovedMessage {

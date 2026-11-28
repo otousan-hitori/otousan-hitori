@@ -1,4 +1,10 @@
-export type PostCategory = '日々の気持ち' | '家庭環境の相談';
+export type PostCategory =
+  | '日々の気持ち'
+  | '家庭環境の相談'
+  | '離婚のこと'
+  | '親の介護'
+  | '仕事と役割の変化'
+  | '中年の不安';
 export type DadType = 'suit' | 'apron' | 'casual' | 'work' | 'childcare';
 export type LovedCategory = 'mother' | 'father' | 'child' | 'lover' | 'friend';
 

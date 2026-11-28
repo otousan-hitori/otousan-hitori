@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PotKun from './components/PotKun';
-import { LoginPanel, OpeningPanel, SupportersPanel } from './components/Panels';
+import { LoginPanel, MidlifePanel, OpeningPanel, SupportersPanel } from './components/Panels';
 import { MyPostsPanel, PlazaPanel, PostForm } from './components/Posts';
 import ConditionPanel from './components/ConditionPanel';
 import { ConsultPanel, HaikuWordsPanel } from './components/WordsPanels';
@@ -14,8 +14,8 @@ type Tab = 'home' | 'plaza' | 'condition' | 'words' | 'loved' | 'consult';
 type View = Tab | 'terms' | 'privacy';
 
 const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'home', label: 'ホーム', icon: '🏠' },
   { key: 'plaza', label: '広場', icon: '🌳' },
+  { key: 'home', label: 'ホーム', icon: '🏠' },
   { key: 'condition', label: '今日の調子', icon: '🌡' },
   { key: 'words', label: '俳句と言葉', icon: '🍃' },
   { key: 'loved', label: '会いにいく', icon: '🌸' },
@@ -25,6 +25,15 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
 export default function App() {
   const { nickname } = useAppState();
   const [view, setView] = useState<View>('home');
+  const [landed, setLanded] = useState(false);
+
+  // 交流（広場）をメインに：ログインできたら最初に広場を開く。
+  useEffect(() => {
+    if (nickname && !landed) {
+      setView('plaza');
+      setLanded(true);
+    }
+  }, [nickname, landed]);
 
   return (
     <div className="app-shell">
@@ -61,6 +70,7 @@ export default function App() {
             <OpeningPanel />
             <LoginPanel />
             <SupportersPanel />
+            <MidlifePanel />
             <PostForm />
             <MyPostsPanel />
           </>

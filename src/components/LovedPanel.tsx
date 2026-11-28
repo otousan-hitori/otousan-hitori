@@ -74,6 +74,8 @@ export default function LovedPanel() {
       callName: profile.callName,
       feeling,
       seed: uid(),
+      recent: messages.map((m) => m.text),
+      phrases: profile.phrases,
     });
     setState((s) => ({
       ...s,
@@ -177,6 +179,24 @@ export default function LovedPanel() {
             }))
           }
         />
+      </div>
+      <div className="field">
+        <label htmlFor="loved-phrases">その人がよく言っていた言葉・口ぐせ（任意）</label>
+        <textarea
+          id="loved-phrases"
+          className="textarea"
+          rows={3}
+          maxLength={500}
+          placeholder={'1行に1つ書いてください\n例：なんとかなるさ'}
+          value={profile.phrases}
+          onChange={(e) =>
+            setState((s) => ({
+              ...s,
+              lovedProfiles: { ...s.lovedProfiles, [cat]: { ...profile, phrases: e.target.value } },
+            }))
+          }
+        />
+        <p className="hint">登録すると、返信の言い回しにその人の言葉が織り込まれます。</p>
       </div>
       <div className="field">
         <label htmlFor="loved-feeling">伝えたいこと（任意）</label>

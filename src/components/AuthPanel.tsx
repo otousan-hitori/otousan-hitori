@@ -82,6 +82,7 @@ export default function AuthPanel() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -147,18 +148,28 @@ export default function AuthPanel() {
       </div>
       <div className="field">
         <label htmlFor="auth-password">パスワード</label>
-        <input
-          id="auth-password"
-          className="input"
-          type="password"
-          autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-          placeholder="パスワード"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') void submit();
-          }}
-        />
+        <div className="password-row">
+          <input
+            id="auth-password"
+            className="input"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+            placeholder="パスワード"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void submit();
+            }}
+          />
+          <button
+            type="button"
+            className="btn small ghost"
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((v) => !v)}
+          >
+            {showPassword ? '隠す' : '表示する'}
+          </button>
+        </div>
       </div>
       {error && <p className="error-note">{error}</p>}
       {notice && <p className="hint">{notice}</p>}

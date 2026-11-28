@@ -249,6 +249,17 @@ a {
   font-size: 0.88rem;
   margin-bottom: 4px;
 }
+.password-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.password-row .input {
+  flex: 1;
+}
+.password-row .btn {
+  white-space: nowrap;
+}
 .check-row {
   display: flex;
   flex-wrap: wrap;

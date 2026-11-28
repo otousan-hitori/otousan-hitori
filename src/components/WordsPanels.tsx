@@ -1,0 +1,69 @@
+import { ENCOURAGING_WORDS, HAIKU_LIST } from '../data';
+
+export function HaikuWordsPanel() {
+  const dayIndex = Math.floor(Date.now() / 86400000) % HAIKU_LIST.length;
+  return (
+    <section>
+      <div className="panel">
+        <h2>
+          <span className="badge">🍃</span> 俳句の小径
+        </h2>
+        {HAIKU_LIST.map((h, i) => (
+          <div key={i} className={`bubble haiku-item ${i % 2 === 1 ? 'right' : ''} ${i === dayIndex ? 'today' : ''}`}>
+            {i === dayIndex && <span className="today-tag">今日の一句</span>}
+            <div style={{ fontWeight: 700 }}>{h.text}</div>
+            <div className="author">— {h.author}</div>
+          </div>
+        ))}
+      </div>
+      <div className="panel warm">
+        <h2>
+          <span className="badge">💌</span> 励ましの言葉
+        </h2>
+        <div className="words-grid">
+          {ENCOURAGING_WORDS.map((w, i) => (
+            <div key={w} className={`word-card c${i % 3}`}>
+              {w}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ConsultPanel() {
+  return (
+    <section className="panel">
+      <h2>
+        <span className="badge">🧭</span> 相談の入口（家庭環境のこと）
+      </h2>
+      <p>
+        家庭環境のことで悩んだとき、気持ちを聞いてくれる公的な窓口があります。ここでは一般的な案内だけを載せています。専門的な判断が必要なときは、下記の窓口に相談してください。
+      </p>
+      <div className="bubble green">
+        <strong>市区町村の子育て支援センター・家庭児童相談室</strong>
+        <br />
+        お住まいの役所の「子育て支援」担当窓口です。家庭のこと、子育てのこと、幅広く相談できます。費用はかかりません。
+      </div>
+      <div className="bubble blue">
+        <strong>児童相談所 相談専用ダイヤル「189（いちはやく）」</strong>
+        <br />
+        子どものことで心配なときの全国共通ダイヤルです。24時間受け付けています。
+      </div>
+      <div className="bubble">
+        <strong>都道府県・市区町村の家庭相談窓口</strong>
+        <br />
+        家庭内の困りごと全般の相談先です。役所の代表電話から「家庭相談」と伝えればつないでもらえます。
+      </div>
+      <div className="bubble rose">
+        <strong>緊急のとき</strong>
+        <br />
+        身の危険を感じたら、ためらわず <strong>110番</strong>（警察）に電話してください。
+      </div>
+      <p className="hint">
+        ※ このアプリのAI返信は、気持ちに寄り添うためのもので、医療・法律などの専門的な助言ではありません。
+      </p>
+    </section>
+  );
+}

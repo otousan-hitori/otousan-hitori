@@ -18,7 +18,7 @@ function defaultState(): AppState {
     dadType: 'casual',
     posts: seedPosts(),
     conditions: [],
-    lovedProfiles: emptyLoved(() => ({ prefecture: '', callName: '' })),
+    lovedProfiles: emptyLoved(() => ({ prefecture: '', callName: '', phrases: '' })),
     lovedMessages: emptyLoved(() => []),
     lovedFeelings: emptyLoved(() => ''),
   };
@@ -30,10 +30,15 @@ function load(): AppState {
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const base = defaultState();
+    // Older saves may lack newer fields (e.g. phrases) inside each profile.
+    const lovedProfiles = { ...base.lovedProfiles };
+    for (const cat of Object.keys(lovedProfiles) as LovedCategory[]) {
+      lovedProfiles[cat] = { ...lovedProfiles[cat], ...(parsed.lovedProfiles?.[cat] ?? {}) };
+    }
     return {
       ...base,
       ...parsed,
-      lovedProfiles: { ...base.lovedProfiles, ...(parsed.lovedProfiles ?? {}) },
+      lovedProfiles,
       lovedMessages: { ...base.lovedMessages, ...(parsed.lovedMessages ?? {}) },
       lovedFeelings: { ...base.lovedFeelings, ...(parsed.lovedFeelings ?? {}) },
     };

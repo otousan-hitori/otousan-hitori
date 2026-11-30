@@ -1,18 +1,21 @@
-import { ENCOURAGING_WORDS, HAIKU_LIST } from '../data';
+import { ENCOURAGING_WORDS, PHILOSOPHER_QUOTES } from '../data';
 
 export function HaikuWordsPanel() {
-  const dayIndex = Math.floor(Date.now() / 86400000) % HAIKU_LIST.length;
+  const dayIndex = Math.floor(Date.now() / 86400000) % PHILOSOPHER_QUOTES.length;
   return (
     <section>
       <div className="panel">
         <h2>
-          <span className="badge">🍃</span> 俳句の小径
+          <span className="badge">📚</span> 哲学者の言葉
         </h2>
-        {HAIKU_LIST.map((h, i) => (
+        <p className="hint">
+          人生とは、人間とは。昔の人も今の人も、分け隔てなく、同じ問いを考えてきました。
+        </p>
+        {PHILOSOPHER_QUOTES.map((q, i) => (
           <div key={i} className={`bubble haiku-item ${i % 2 === 1 ? 'right' : ''} ${i === dayIndex ? 'today' : ''}`}>
-            {i === dayIndex && <span className="today-tag">今日の一句</span>}
-            <div style={{ fontWeight: 700 }}>{h.text}</div>
-            <div className="author">— {h.author}</div>
+            {i === dayIndex && <span className="today-tag">今日の言葉</span>}
+            <div style={{ fontWeight: 700 }}>{q.text}</div>
+            <div className="author">— {q.author}（{q.era}）</div>
           </div>
         ))}
       </div>

@@ -15,6 +15,7 @@ export function HaikuWordsPanel() {
           <div key={i} className={`bubble haiku-item ${i % 2 === 1 ? 'right' : ''} ${i === dayIndex ? 'today' : ''}`}>
             {i === dayIndex && <span className="today-tag">今日の言葉</span>}
             <div style={{ fontWeight: 700 }}>{q.text}</div>
+            <div style={{ marginTop: 6, fontSize: '0.92em', lineHeight: 1.7, opacity: 0.88 }}>{q.note}</div>
             <div className="author">— {q.author}（{q.era}）</div>
           </div>
         ))}

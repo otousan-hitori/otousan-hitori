@@ -3,7 +3,7 @@ import PotKun from './components/PotKun';
 import { LoginPanel, MidlifePanel, OpeningPanel, SupportersPanel } from './components/Panels';
 import { MyPostsPanel, PlazaPanel, PostForm } from './components/Posts';
 import ConditionPanel from './components/ConditionPanel';
-import { ConsultPanel, HaikuWordsPanel } from './components/WordsPanels';
+import { ConsultPanel, HaikuWordsPanel, PhilosopherTodayPanel } from './components/WordsPanels';
 import LovedPanel from './components/LovedPanel';
 import { PrivacyPage, TermsPage } from './components/LegalPages';
 import { setState, useAppState } from './store';
@@ -27,10 +27,10 @@ export default function App() {
   const [view, setView] = useState<View>('home');
   const [landed, setLanded] = useState(false);
 
-  // 交流（広場）をメインに：ログインできたら最初に広場を開く。
+  // 開いた瞬間に「今日の言葉」が見えるよう、最初はホームを開く。
   useEffect(() => {
     if (nickname && !landed) {
-      setView('plaza');
+      setView('home');
       setLanded(true);
     }
   }, [nickname, landed]);
@@ -68,6 +68,7 @@ export default function App() {
         {view === 'home' && (
           <>
             <OpeningPanel />
+            <PhilosopherTodayPanel onMore={() => setView('words')} />
             <LoginPanel />
             <SupportersPanel />
             <MidlifePanel />

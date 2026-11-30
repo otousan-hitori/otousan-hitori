@@ -1,5 +1,26 @@
 import { ENCOURAGING_WORDS, PHILOSOPHER_QUOTES } from '../data';
 
+export function PhilosopherTodayPanel({ onMore }: { onMore: () => void }) {
+  const dayIndex = Math.floor(Date.now() / 86400000) % PHILOSOPHER_QUOTES.length;
+  const q = PHILOSOPHER_QUOTES[dayIndex];
+  return (
+    <section className="panel warm">
+      <h2>
+        <span className="badge">📚</span> 哲学者の言葉
+      </h2>
+      <div className="bubble haiku-item today">
+        <span className="today-tag">今日の言葉</span>
+        <div style={{ fontWeight: 700 }}>{q.text}</div>
+        <div style={{ marginTop: 6, fontSize: '0.92em', lineHeight: 1.7, opacity: 0.88 }}>{q.note}</div>
+        <div className="author">— {q.author}（{q.era}）</div>
+      </div>
+      <button className="action-btn" onClick={onMore}>
+        ほかの言葉も見る
+      </button>
+    </section>
+  );
+}
+
 export function HaikuWordsPanel() {
   const dayIndex = Math.floor(Date.now() / 86400000) % PHILOSOPHER_QUOTES.length;
   return (

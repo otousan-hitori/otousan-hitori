@@ -17,7 +17,7 @@ const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'plaza', label: '広場', icon: '🌳' },
   { key: 'home', label: 'ホーム', icon: '🏠' },
   { key: 'condition', label: '今日の調子', icon: '🌡' },
-  { key: 'words', label: '俳句と言葉', icon: '🍃' },
+  { key: 'words', label: '哲学者の言葉', icon: '📚' },
   { key: 'loved', label: '会いにいく', icon: '🌸' },
   { key: 'consult', label: '相談の入口', icon: '🧭' },
 ];
